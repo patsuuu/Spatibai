@@ -36,6 +36,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import org.json.JSONArray;
@@ -133,8 +134,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(BACKGROUND);
-        getWindow().setNavigationBarColor(BACKGROUND);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
         authPreferences = getSharedPreferences("spatibai_auth", MODE_PRIVATE);
         String legacyAuthToken = preferences.getString("auth_token", "");
@@ -211,35 +213,46 @@ public class MainActivity extends AppCompatActivity {
 
     private void addBottomNav(LinearLayout root) {
         LinearLayout nav = row();
-        nav.setPadding(dp(12), dp(8), dp(12), dp(8));
+        nav.setPadding(dp(8), dp(7), dp(8), dp(7));
         nav.setBackgroundColor(Color.rgb(19, 27, 23));
         nav.setGravity(Gravity.CENTER_VERTICAL);
 
         String[] labels = {"Home", "Library", "Settings"};
+        int[] icons = {R.drawable.ic_nav_home, R.drawable.ic_nav_library, R.drawable.ic_nav_settings};
         for (String label : labels) {
             boolean selected = label.equals(activeTab);
-            TextView tab = text(label, 13, selected ? GREEN : MUTED, true);
+            LinearLayout tab = new LinearLayout(this);
+            tab.setOrientation(LinearLayout.VERTICAL);
             tab.setGravity(Gravity.CENTER);
-            tab.setPadding(dp(12), dp(10), dp(12), dp(10));
+            tab.setPadding(dp(8), dp(6), dp(8), dp(6));
             tab.setBackground(round(selected ? Color.rgb(30, 38, 34) : Color.TRANSPARENT, 18));
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(icons[nav.getChildCount()]);
+            icon.setColorFilter(selected ? GREEN : MUTED);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            tab.addView(icon, new LinearLayout.LayoutParams(dp(21), dp(21)));
+            TextView title = text(label, 11, selected ? GREEN : MUTED, true);
+            title.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams titleParams = wrap();
+            titleParams.topMargin = dp(3);
+            tab.addView(title, titleParams);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             tab.setOnClickListener(v -> {
-                if ("Home".equals(label)) {
-                    activeTab = "Home";
-                    showHome();
-                } else if ("Library".equals(label)) {
-                    activeTab = "Library";
-                    showLibrary();
-                } else {
-                    activeTab = "Settings";
-                    showServerSettings();
-                }
+                if (label.equals(activeTab)) return;
+                navigateToTab(label);
             });
             nav.addView(tab, params);
         }
         root.addView(nav, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void navigateToTab(String tab) {
+        activeTab = tab;
+        if ("Home".equals(tab)) showHome();
+        else if ("Library".equals(tab)) showLibrary();
+        else showServerSettings();
     }
 
     private int playlistSectionIndex(LinearLayout content) {
@@ -725,7 +738,7 @@ public class MainActivity extends AppCompatActivity {
         scroll.setFillViewport(false);
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(20), dp(18), dp(20), dp(14));
+        content.setPadding(dp(20), 0, dp(20), dp(14));
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -804,7 +817,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showAccount() {
         LinearLayout root = page();
-        root.setPadding(0, dp(20), 0, 0);
+        root.setPadding(0, 0, 0, 0);
 
         TextView title = text("Profile", 28, Color.WHITE, true);
         title.setPadding(dp(20), 0, dp(20), 0);
@@ -904,7 +917,7 @@ public class MainActivity extends AppCompatActivity {
         activeTab = "Library";
         activePlaylistId = null;
         LinearLayout root = page();
-        root.setPadding(0, dp(20), 0, 0);
+        root.setPadding(0, 0, 0, 0);
         TextView title = text("Ang library mo", 27, Color.WHITE, true);
         title.setPadding(dp(20), 0, dp(20), 0);
         root.addView(title);
@@ -1046,7 +1059,7 @@ public class MainActivity extends AppCompatActivity {
         activeTab = "Library";
         activePlaylistId = playlist.id;
         LinearLayout root = page();
-        root.setPadding(0, dp(18), 0, 0);
+        root.setPadding(0, 0, 0, 0);
         LinearLayout heading = row();
         heading.setGravity(Gravity.CENTER_VERTICAL);
         TextView back = text("‹", 32, Color.WHITE, true);
@@ -1237,7 +1250,7 @@ public class MainActivity extends AppCompatActivity {
         Track track = currentTrack >= 0 && currentTrack < library.size()
                 ? library.get(currentTrack) : null;
         LinearLayout root = page();
-        root.setPadding(0, dp(12), 0, 0);
+        root.setPadding(0, 0, 0, 0);
 
         LinearLayout toolbar = row();
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
@@ -2099,6 +2112,7 @@ public class MainActivity extends AppCompatActivity {
             if (active == null) showLibrary();
             else showPlaylist(active);
         }
+        else if ("Settings".equals(activeTab)) showServerSettings();
         else showHome();
     }
 
@@ -2341,8 +2355,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showServerSettings() {
+        activeTab = "Settings";
         LinearLayout root = page();
-        root.setPadding(0, dp(20), 0, 0);
+        root.setPadding(0, 0, 0, 0);
 
         TextView title = text("Settings", 28, Color.WHITE, true);
         title.setPadding(dp(20), 0, dp(20), 0);
@@ -2704,6 +2719,8 @@ public class MainActivity extends AppCompatActivity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setBackgroundColor(BACKGROUND);
         layout.setFocusableInTouchMode(true);
+        int statusBarHeight = dp(24);
+        layout.setPadding(0, statusBarHeight, 0, 0);
         final int[] basePadding = new int[4];
         final boolean[] capturedPadding = {false};
         ViewCompat.setOnApplyWindowInsetsListener(layout, (view, windowInsets) -> {
@@ -2715,12 +2732,14 @@ public class MainActivity extends AppCompatActivity {
                 capturedPadding[0] = true;
             }
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            int topInset = Math.max(statusBarHeight, insets.top);
             view.setPadding(basePadding[0] + insets.left,
-                    basePadding[1] + insets.top,
+                    topInset,
                     basePadding[2] + insets.right,
                     basePadding[3] + insets.bottom);
             return windowInsets;
         });
+        layout.post(layout::requestApplyInsets);
         return layout;
     }
 
