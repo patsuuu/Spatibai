@@ -736,14 +736,10 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout root = page();
         root.setPadding(0, 0, 0, 0);
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(false);
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(20), 0, dp(20), dp(14));
-        scroll.addView(content);
-        root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(20), 0, dp(20), 0);
+        root.addView(header, matchWrap());
 
         LinearLayout brand = row();
         brand.setGravity(Gravity.CENTER_VERTICAL);
@@ -757,7 +753,7 @@ public class MainActivity extends AppCompatActivity {
         brand.addView(brandName, brandNameParams);
         LinearLayout.LayoutParams brandParams = wrap();
         brandParams.bottomMargin = dp(14);
-        content.addView(brand, brandParams);
+        header.addView(brand, brandParams);
 
         LinearLayout filters = row();
         filters.setPadding(0, dp(16), 0, dp(20));
@@ -786,12 +782,21 @@ public class MainActivity extends AppCompatActivity {
         profile.setFocusable(true);
         filters.addView(profile, new LinearLayout.LayoutParams(dp(40), dp(40)));
         profile.setOnClickListener(v -> showAccount());
-        content.addView(filters);
+        header.addView(filters);
         TextView syncLabel = text(onlineStatus, 12, MUTED, false);
         LinearLayout.LayoutParams syncParams = wrap();
         syncParams.bottomMargin = dp(14);
-        content.addView(syncLabel, syncParams);
+        header.addView(syncLabel, syncParams);
         syncLabel.setOnClickListener(v -> refreshOnlineTracks(true));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), 0, dp(20), dp(14));
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         TextView quickTitle = text("Kamakailang pinatugtog", 20, Color.WHITE, true);
         LinearLayout.LayoutParams sectionTitleParams = new LinearLayout.LayoutParams(
