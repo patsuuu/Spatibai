@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
@@ -387,8 +388,9 @@ public class MainActivity extends AppCompatActivity {
         EditText emailInput = input("Email address", false);
         emailInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         page.addView(emailInput, fieldParams());
-        EditText passwordInput = input("Password", true);
-        page.addView(passwordInput, fieldParams());
+        FrameLayout passwordField = passwordField("Password");
+        EditText passwordInput = (EditText) passwordField.getChildAt(0);
+        page.addView(passwordField, fieldParams());
 
         EditText finalNameInput = nameInput;
         Button submit = button(register ? "Gumawa ng account" : "Mag-log in", true);
@@ -2694,6 +2696,42 @@ public class MainActivity extends AppCompatActivity {
         field.setBackground(round(SURFACE, 12));
         if (password) field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         return field;
+    }
+
+    private FrameLayout passwordField(String hint) {
+        FrameLayout container = new FrameLayout(this);
+        EditText field = input(hint, true);
+        field.setPadding(dp(16), 0, dp(52), 0);
+        container.addView(field, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        ImageView toggle = new ImageView(this);
+        toggle.setImageResource(R.drawable.ic_visibility);
+        toggle.setColorFilter(MUTED);
+        toggle.setPadding(dp(14), dp(14), dp(14), dp(14));
+        toggle.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        toggle.setContentDescription("Ipakita ang password");
+        toggle.setClickable(true);
+        toggle.setFocusable(true);
+        FrameLayout.LayoutParams toggleParams = new FrameLayout.LayoutParams(
+                dp(54), dp(54), Gravity.END | Gravity.CENTER_VERTICAL);
+        container.addView(toggle, toggleParams);
+
+        toggle.setOnClickListener(v -> {
+            boolean visible = field.getInputType() ==
+                    (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            field.setInputType(visible
+                    ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            field.setSelection(field.getText().length());
+            toggle.setImageResource(visible
+                    ? R.drawable.ic_visibility
+                    : R.drawable.ic_visibility_off);
+            toggle.setContentDescription(visible
+                    ? "Ipakita ang password"
+                    : "Itago ang password");
+        });
+        return container;
     }
 
     private LinearLayout.LayoutParams fieldParams() {
